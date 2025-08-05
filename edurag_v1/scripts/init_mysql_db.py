@@ -26,9 +26,9 @@ except ImportError:
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
 
-    from project.base import conf
-    from project.db.clients import SessionLocal, Base
-    from project.db.models import Conversation
+    from edurag_v1.base import conf
+    from edurag_v1.db.clients import SessionLocal, Base
+    from edurag_v1.db.models import Conversation
 
 # 创建一个临时Base用于FAQ模型
 TempBase = declarative_base()

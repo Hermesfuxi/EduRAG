@@ -1,4 +1,4 @@
-# project/db/models.py
+# edurag_v1/db/models.py
 # 数据库 ORM 模型（如 SQLAlchemy）
 from sqlalchemy import Column, Integer, String, Text, DateTime, Index
 from sqlalchemy.sql import func
@@ -14,7 +14,7 @@ except ImportError:
     print(project_base_url)
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
-    from project.db.base import Base
+    from edurag_v1.db.base import Base
 
 class Conversation(Base):
     """
@@ -67,7 +67,7 @@ class FAQ(Base):
 
 # 测试
 if __name__ == '__main__':
-    from project.db.clients import get_db_session
+    from edurag_v1.db.clients import get_db_session
     db_session_generator = get_db_session()
     db1 = next(db_session_generator)  # 获取生成器中的 session 对象
     faq = FAQ(question='如何使用？', answer='请先注册，然后登录。', source='用户手册')

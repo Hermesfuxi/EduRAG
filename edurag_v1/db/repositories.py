@@ -17,8 +17,8 @@ except ImportError:
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
 
-    from project.base import Config, logger
-    from project.db.models import Conversation
+    from edurag_v1.base import Config, logger
+    from edurag_v1.db.models import Conversation
 
 
 class ConversationRepository:

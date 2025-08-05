@@ -19,11 +19,11 @@ except ImportError:
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
 
-    from project.base import conf, logger
-    from project.core.retrieval.hybrid_retriever import HybridRetriever
-    from project.core.llm_client import LLMClient
-    from project.db.clients import connect_to_milvus
-    from project.db.repositories import ConversationRepository
+    from edurag_v1.base import conf, logger
+    from edurag_v1.core.retrieval.hybrid_retriever import HybridRetriever
+    from edurag_v1.core.llm_client import LLMClient
+    from edurag_v1.db.clients import connect_to_milvus
+    from edurag_v1.db.repositories import ConversationRepository
 
 
 class QAService:
@@ -117,9 +117,9 @@ async def main():
         if project_base_url not in sys.path:
             sys.path.insert(0, project_base_url)
 
-        from project.core.retrieval.faq_retriever import FaqRetriever
-        from project.core.retrieval.rag_retriever import RagRetriever
-        from project.db.clients import SessionLocal, disconnect_from_milvus
+        from edurag_v1.core.retrieval.faq_retriever import FaqRetriever
+        from edurag_v1.core.retrieval.rag_retriever import RagRetriever
+        from edurag_v1.db.clients import SessionLocal, disconnect_from_milvus
 
     # 1. 初始化所有依赖组件
     db = SessionLocal()

@@ -27,9 +27,9 @@ except ImportError:
     print(project_base_url)
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
-    from project.base import conf, logger
-    from project.db import FAQ, SessionLocal
-    from project.core.retrieval.retriever import BaseRetriever
+    from edurag_v1.base import conf, logger
+    from edurag_v1.db import FAQ, SessionLocal
+    from edurag_v1.core.retrieval.retriever import BaseRetriever
 
 
 class FaqRetriever(BaseRetriever):

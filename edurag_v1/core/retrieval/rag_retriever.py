@@ -19,9 +19,9 @@ except ImportError:
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
 
-    from project.base import conf, logger
-    from project.core.retrieval.retriever import BaseRetriever
-    from project.db.clients import connect_to_milvus
+    from edurag_v1.base import conf, logger
+    from edurag_v1.core.retrieval.retriever import BaseRetriever
+    from edurag_v1.db.clients import connect_to_milvus
 
 dashscope.api_key = conf.DASHSCOPE_API_KEY  # 设置 API key
 

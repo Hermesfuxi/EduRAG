@@ -14,15 +14,15 @@ print(project_base_url)
 if project_base_url not in sys.path:
     sys.path.insert(0, project_base_url)
 
-from project.base.config import conf
-from project.base.logger import logger
-from project.db.clients import get_db_session, get_redis_client, connect_to_milvus, disconnect_from_milvus
-from project.db.repositories import ConversationRepository
-from project.core.llm_client import LLMClient
-from project.core.retrieval.hybrid_retriever import HybridRetriever
-from project.core.retrieval.faq_retriever import FaqRetriever
-from project.core.retrieval.rag_retriever import RagRetriever
-from project.core.service.qa_service import QAService
+from edurag_v1.base.config import conf
+from edurag_v1.base.logger import logger
+from edurag_v1.db.clients import get_db_session, connect_to_milvus, disconnect_from_milvus
+from edurag_v1.db.repositories import ConversationRepository
+from edurag_v1.core.llm_client import LLMClient
+from edurag_v1.core.retrieval.hybrid_retriever import HybridRetriever
+from edurag_v1.core.retrieval.faq_retriever import FaqRetriever
+from edurag_v1.core.retrieval.rag_retriever import RagRetriever
+from edurag_v1.core.service.qa_service import QAService
 
 
 @asynccontextmanager
@@ -59,7 +59,7 @@ app.add_middleware(
 )
 
 # 添加静态文件服务，将 'static' 目录映射到 URL '/static'
-app.mount("/static", StaticFiles(directory=os.path.join(project_base_url, 'project', "static")), name="static")
+app.mount("/static", StaticFiles(directory=os.path.join(project_base_url, 'edurag_v1', "static")), name="static")
 
 # --- 依赖注入函数 ---
 def get_qa_service(db_session=Depends(get_db_session)):
@@ -91,7 +91,7 @@ async def health_check():
 # 新增一个根路由，用于返回静态页面
 @app.get("/", tags=["系统"])
 async def get_index():
-    with open("project/static/index.html", "r", encoding="utf-8") as f:
+    with open("edurag_v1/static/index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 @app.get("/api/history", tags=["对话"])

@@ -113,7 +113,7 @@ ipython_config.py
 
 # pdm
 #   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
+#   pdm recommends including edurag_v1-wide configuration in pdm.toml, but excluding .pdm-python.
 #   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
 #pdm.lock
 #pdm.toml
@@ -127,7 +127,7 @@ ipython_config.py
 #   in the .venv directory. It is recommended not to include this directory in version control.
 .pixi
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-edurag_v1/pdm
 __pypackages__/
 
 # Celery stuff
@@ -150,11 +150,11 @@ ENV/
 env.bak/
 venv.bak/
 
-# Spyder project settings
+# Spyder edurag_v1 settings
 .spyderproject
 .spyproject
 
-# Rope project settings
+# Rope edurag_v1 settings
 .ropeproject
 
 # mkdocs documentation

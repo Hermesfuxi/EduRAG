@@ -243,9 +243,9 @@ project/
 
 ---
 
-## 项目启动
+## edurag_v1 项目启动
 
-项目准备：
+edurag_v1 项目准备：
 
 1. 启动项目之前，请确保已安装 Python 和依赖项。
    > #项目根目录下执行：
@@ -253,76 +253,74 @@ project/
    > pip install -r requirements.txt
 2. 申请阿里云百炼API-key，并在项目根目录下创建 `.env.dev` 文件（可参考 `.env.example` 文件），将 DASHSCOPE_API_KEY 添加进去。
 3. 数据初始化：
-   1. mysql数据库初始化：执行 `mysql -u root -p < project/scripts/mysql-database.sql`，用于创建数据库和表，或者手动执行该SQL文件。
+   1. mysql数据库初始化：执行 `mysql -u root -p < edurag_v1/scripts/mysql-database.sql`，用于创建数据库和表，或者手动执行该SQL文件。
    2. milvus向量数据库初始化：
-      1. 启动 Milvus docker服务：执行`docker-compose -f project/scripts/milvus-docker-compose.yml up -d` 。
-      2. 创建向量与索引：执行 `python project/scripts/init_milvus.py`。
+      1. 启动 Milvus docker服务：执行`docker-compose -f edurag_v1/scripts/milvus-docker-compose.yml up -d` 。
+      2. 创建向量与索引：执行 `python edurag_v1/scripts/init_milvus.py`。
 
 可以通过以下几种方式启动项目：
 
-## 方法一：在命令行中直接设置环境变量
+### 方法一：在命令行中直接设置环境变量
 
-### Windows CMD:
+#### Windows CMD:
 ```cmd
-set DOTENV_FILE=.env.dev&& uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+set DOTENV_FILE=.env.dev&& uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 
-### Windows PowerShell:
+#### Windows PowerShell:
 ```powershell
-$env:DOTENV_FILE=".env.dev"; uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+$env:DOTENV_FILE=".env.dev"; uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 
-### Linux/macOS:
+#### Linux/macOS:
 ```bash
-DOTENV_FILE=.env.dev uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+DOTENV_FILE=.env.dev uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 
-## 方法二：使用 uvicorn 的 --env-file 参数
+### 方法二：使用 uvicorn 的 --env-file 参数
 
 ```bash
-uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload --env-file .env.dev
+uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload --env-file .env.dev
 ```
-
 
 注意：这种方法会直接加载指定的环境变量文件，但可能不会覆盖您代码中通过 `DOTENV_FILE` 变量指定的文件逻辑。
 
-## 方法三：创建启动脚本
+### 方法三：创建启动脚本
 
 创建一个批处理文件（Windows）或 shell 脚本（Linux/macOS）：
 
-### Windows (start.bat):
+#### Windows (start.bat):
 ```batch
 @echo off
 set DOTENV_FILE=.env.dev
-uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-
-### Linux/macOS (start.sh):
+#### Linux/macOS (start.sh):
 ```bash
 #!/bin/bash
 export DOTENV_FILE=.env.dev
-uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 
-## 方法四：在项目根目录创建 .env 文件
+### 方法四：在项目根目录创建 .env 文件
 
 如果您不想在命令行中指定环境变量，可以在项目根目录创建一个默认的 `.env` 文件，这样程序会自动加载它。
 
-## 推荐做法
+### 推荐做法
 
 推荐使用**方法一**，因为它简单直接，并且可以轻松更改要加载的环境配置文件。例如：
 
 ```bash
 # 加载开发环境配置
-DOTENV_FILE=.env.dev uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+DOTENV_FILE=.env.dev uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 
 # 加载生产环境配置
-DOTENV_FILE=.env.prod uvicorn project.main:app --host 0.0.0.0 --port 8000 --reload
+DOTENV_FILE=.env.prod uvicorn edurag_v1.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 这样可以方便地在不同环境之间切换配置。

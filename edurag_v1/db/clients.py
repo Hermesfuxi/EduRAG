@@ -1,4 +1,4 @@
-# project/db/clients.py
+# edurag_v1/db/clients.py
 # 数据库客户端（MySQLClient, RedisClient）
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
@@ -17,7 +17,7 @@ except ImportError:
     print(project_base_url)
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
-    from project.db.base import Base
+    from edurag_v1.db.base import Base
 
 # 替换原来的相对导入
 try:
@@ -30,7 +30,7 @@ except ImportError:
     print(project_base_url)
     if project_base_url not in sys.path:
         sys.path.insert(0, project_base_url)
-    from project.base import Config, logger
+    from edurag_v1.base import Config, logger
 
 # 导入模型（在函数内部导入，避免循环导入）
 def get_models():
@@ -41,7 +41,7 @@ def get_models():
         import sys, os
         if project_base_url not in sys.path:
             sys.path.insert(0, project_base_url)
-        from project.db.models import Conversation, FAQ
+        from edurag_v1.db.models import Conversation, FAQ
     return Conversation, FAQ
 
 conf = Config()
