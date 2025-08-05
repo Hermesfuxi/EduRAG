@@ -19,7 +19,111 @@
 
 核心设计理念是**解耦、分层与可扩展**。将把系统拆分为清晰的模块，每个模块只负责自己的单一职责。
 
-#### 1\. 整体架构图
+#### 1\. 架构图
+##### 整体架构图
+```mermaid
+graph TD
+    %% 样式配置（无逗号结尾）
+    classDef frontend fill:#e6f7ff,stroke:#1890ff,stroke-width:2px,color:#333
+    classDef backend fill:#fff7e6,stroke:#fa8c16,stroke-width:2px,color:#333
+    classDef dataLayer fill:#f6ffed,stroke:#52c41a,stroke-width:2px,color:#333
+
+    %% 核心组件（移除所有括号和特殊符号）
+    User[用户]:::frontend
+    Backend[后端服务 FastAPI]:::backend
+    QAService[问答服务 QAService]:::backend
+    VectorDB[向量数据库 Milvus]:::dataLayer
+    SQLDB[关系型数据库 MySQL]:::dataLayer
+
+    %% 架构关系
+    User -- 发送请求/对话消息 --> Backend
+    Backend -- 转发请求/调度任务 --> QAService
+    
+    QAService -- 查询相关知识向量 --> VectorDB
+    VectorDB -- 返回匹配文档向量 --> QAService
+    
+    QAService -- 读写对话记录 --> SQLDB
+    SQLDB -- 返回历史对话数据 --> QAService
+    
+    QAService -- 处理结果返回 --> Backend
+    Backend -- 响应结果返回 --> User
+
+```
+
+##### 交互流程图：
+```mermaid
+graph TD
+    %% 样式配置
+    classDef frontend fill:#e6f7ff,stroke:#1890ff,stroke-width:2px
+    classDef backend fill:#fff7e6,stroke:#fa8c16,stroke-width:2px
+    classDef dataLayer fill:#f6ffed,stroke:#52c41a,stroke-width:2px
+    classDef coreComponent fill:#ffffff,stroke:#666,stroke-width:1px
+
+    %% 前端层
+    subgraph 前端
+        User[用户浏览器]:::frontend
+    end
+
+    %% 后端 FastAPI 层
+    subgraph 后端 FastAPI
+        subgraph API 层
+            router["GET / (首页)"]:::coreComponent
+            websocket["WebSocket<br/>/ws/chat?session_id={id}"]:::coreComponent
+            api_history["GET /api/history<br/>(历史会话列表)"]:::coreComponent
+            api_session_history["GET /api/history/{id}<br/>(单会话历史)"]:::coreComponent
+        end
+
+        subgraph 业务逻辑层
+            QAService["问答服务<br/>(QAService)"]:::coreComponent
+            Retrieval[RAG 检索服务]:::coreComponent
+            LLMClient[LLM API 客户端]:::coreComponent
+        end
+
+        subgraph 数据访问层
+            repo["会话仓库<br/>(Conversation Repository)"]:::coreComponent
+        end
+    end
+
+    %% 数据存储层
+    subgraph 数据层
+        VectorDB[向量数据库 Milvus]:::dataLayer
+        SQLDB[关系型数据库 MySQL]:::dataLayer
+    end
+
+    %% 数据流 - 用户请求链路
+    User -- 页面访问 --> router
+    User -- 实时对话连接 --> websocket
+    User -- 获取历史列表 --> api_history
+    User -- 获取单会话详情 --> api_session_history
+
+    %% 数据流 - 响应链路
+    router -- 返回首页内容 --> User
+    api_history -- 返回历史列表数据 --> User
+    api_session_history -- 返回会话详情数据 --> User
+
+    %% 数据流 - 核心业务逻辑
+    websocket -- 用户提问消息 --> QAService
+    QAService -- 需要检索知识 --> Retrieval
+    Retrieval -- 查询相关向量 --> VectorDB
+    VectorDB -- 返回匹配文档 --> Retrieval
+    Retrieval -- 整理检索结果 --> QAService
+    
+    QAService -- 调用大模型生成回答 --> LLMClient
+    LLMClient -- 流式返回回答内容 --> QAService
+    
+    QAService -- 保存对话记录 --> repo
+    repo -- 持久化存储 --> SQLDB
+    
+    QAService -- 实时推送回答 --> websocket
+    websocket -- 展示流式回答 --> User
+
+    %% 历史数据查询链路
+    api_history -- 查询历史会话列表 --> repo
+    api_session_history -- 查询单会话详情 --> repo
+    repo -- 返回历史数据 --> api_history
+    repo -- 返回会话数据 --> api_session_history
+
+```
 
 
 #### 2\. 代码结构
