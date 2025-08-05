@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduRAG AI 助手</title>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <style>
+        :root {
+            --background: #f7f7f8;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #007bff;
+            --border-color: #e0e0e0;
+            --chat-bg: #ffffff;
+            --user-bubble-bg: #f0f0f0;
+            --system-bubble-bg: #f9f9f9;
+            --sidebar-bg: #f0f2f5;
+            --sidebar-item-hover: #e6e8eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+            background-color: var(--background);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            background-color: var(--card-bg);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .new-chat-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+        .new-chat-btn:hover {
+            background-color: var(--sidebar-item-hover);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .history-item:hover {
+            background-color: var(--sidebar-item-hover);
+        }
+        .history-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message-wrapper {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .user-message-wrapper {
+            background-color: var(--user-bubble-bg);
+        }
+
+        .system-message-wrapper {
+            background-color: var(--system-bubble-bg);
+        }
+
+        .message-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+            margin-right: 15px;
+        }
+
+        .user-icon {
+            background-color: var(--primary-color);
+        }
+
+        .system-icon {
+            background-color: #6c757d;
+        }
+
+        .message-content {
+            flex: 1;
+            line-height: 1.8;
+            font-size: 1rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .input-area {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+        }
+
+        .input-area textarea {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            font-size: 1rem;
+            resize: none;
+            overflow-y: hidden;
+            margin-right: 15px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .input-area textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .input-area button {
+            padding: 10px 20px;
+            border: none;
+            background-color: var(--primary-color);
+            color: #fff;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            height: 44px;
+        }
+
+        .input-area button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .input-area button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: -15px;
+            padding: 20px;
+        }
+
+        .typing-indicator-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #6c757d;
+            border-radius: 50%;
+            animation: typing-pulse 1.5s infinite ease-in-out;
+        }
+        .typing-indicator-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typing-pulse {
+            0%, 80%, 100% { transform: scale(0); opacity: 0; }
+            40% { transform: scale(1.0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <aside class="sidebar">
+            <button class="new-chat-btn" id="new-chat-btn">
+                + 发起新对话
+            </button>
+            <ul class="history-list" id="history-list">
+            </ul>
+        </aside>
+
+        <div class="chat-container">
+            <div class="chat-header">EduRAG AI 助手</div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message-wrapper system-message-wrapper">
+                    <div class="message-icon system-icon">AI</div>
+                    <div class="message-content">欢迎使用 EduRAG 问答系统！请提出你的问题。</div>
+                </div>
+            </div>
+            <div class="input-area">
+                <textarea id="user-input" placeholder="请输入你的问题..." rows="1"></textarea>
+                <button id="send-btn" disabled>发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.staticfile.org/marked/4.2.12/marked.min.js"></script>
+    <script src="https://cdn.staticfile.org/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const newChatBtn = document.getElementById('new-chat-btn');
+            const historyList = document.getElementById('history-list');
+
+            let ws = null;
+            let currentSessionId = localStorage.getItem('currentSessionId') || null;
+            let currentSystemMessageContent = null;
+            let typingIndicator = null;
+
+            const API_HOST = `${window.location.protocol}//${window.location.host}`;
+            const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+            // --- Helper Functions ---
+
+            // 显示用户消息
+            function displayUserMessage(message) {
+                const userMessageWrapper = document.createElement('div');
+                userMessageWrapper.className = 'message-wrapper user-message-wrapper';
+                userMessageWrapper.innerHTML = `
+                    <div class="message-icon user-icon">U</div>
+                    <div class="message-content">${message}</div>
+                `;
+                chatMessages.appendChild(userMessageWrapper);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // 显示 AI 消息的容器
+            function createSystemMessageContainer() {
+                const messageWrapper = document.createElement('div');
+                messageWrapper.className = 'message-wrapper system-message-wrapper';
+                messageWrapper.innerHTML = `
+                    <div class="message-icon system-icon">AI</div>
+                    <div class="message-content"></div>
+                `;
+                chatMessages.appendChild(messageWrapper);
+                return messageWrapper.querySelector('.message-content');
+            }
+
+            // 显示打字机动画
+            function showTypingIndicator() {
+                if (!typingIndicator) {
+                    typingIndicator = document.createElement('div');
+                    typingIndicator.className = 'typing-indicator';
+                    typingIndicator.innerHTML = `
+                        <div class="message-icon system-icon">AI</div>
+                        <div class="message-content">
+                            <span class="typing-indicator-dot"></span>
+                            <span class="typing-indicator-dot"></span>
+                            <span class="typing-indicator-dot"></span>
+                        </div>
+                    `;
+                    chatMessages.appendChild(typingIndicator);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+            // 移除打字机动画
+            function removeTypingIndicator() {
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                    typingIndicator = null;
+                }
+            }
+
+            // 调整输入框高度
+            function adjustTextareaHeight(textarea) {
+                textarea.style.height = 'auto';
+                textarea.style.height = textarea.scrollHeight + 'px';
+            }
+
+            // --- API and WebSocket Logic ---
+
+            // 获取历史会话列表
+            async function fetchHistoryList() {
+                try {
+                    const response = await fetch(`${API_HOST}/api/history`);
+                    const history = await response.json();
+
+                    historyList.innerHTML = '';
+                    if (history && history.length > 0) {
+                        history.forEach(item => {
+                            const historyItem = document.createElement('li');
+                            historyItem.className = 'history-item';
+                            historyItem.textContent = item.first_question;
+                            historyItem.setAttribute('data-session-id', item.session_id);
+
+                            historyItem.addEventListener('click', () => {
+                                if (currentSessionId !== item.session_id) {
+                                    currentSessionId = item.session_id;
+                                    localStorage.setItem('currentSessionId', currentSessionId);
+                                    loadSession(currentSessionId);
+                                    document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+                                    historyItem.classList.add('active');
+                                }
+                            });
+                            historyList.appendChild(historyItem);
+                            if (currentSessionId === item.session_id) {
+                                historyItem.classList.add('active');
+                            }
+                        });
+                    }
+                } catch (error) {
+                    console.error("获取历史会话列表失败:", error);
+                }
+            }
+
+            // 加载指定会话的历史消息
+            async function loadSession(sessionId) {
+                try {
+                    const response = await fetch(`${API_HOST}/api/history/${sessionId}`);
+                    const data = await response.json();
+
+                    chatMessages.innerHTML = `
+                        <div class="message-wrapper system-message-wrapper">
+                            <div class="message-icon system-icon">AI</div>
+                            <div class="message-content">欢迎使用 EduRAG 问答系统！请提出你的问题。</div>
+                        </div>
+                    `;
+
+                    if (data && data.history) {
+                        data.history.forEach(item => {
+                            displayUserMessage(item.question);
+                            const systemContent = createSystemMessageContainer();
+                            systemContent.innerHTML = marked.parse(item.answer);
+                            hljs.highlightAll(); // 高亮代码
+                        });
+                    }
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                } catch (error) {
+                    console.error("加载会话历史失败:", sessionId, error);
+                } finally {
+                    connectWebSocket(sessionId);
+                }
+            }
+
+            // 连接 WebSocket
+            function connectWebSocket(sessionId) {
+                if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+                    ws.close();
+                }
+
+                ws = new WebSocket(`${WS_PROTOCOL}//${window.location.host}/ws/chat?session_id=${sessionId}`);
+
+                ws.onopen = () => {
+                    console.log("WebSocket 连接已建立，会话ID:", sessionId);
+                    sendBtn.disabled = false;
+                    userInput.disabled = false;
+                };
+
+                ws.onmessage = (event) => {
+                    const data = event.data;
+
+                    if (!currentSystemMessageContent) {
+                        currentSystemMessageContent = createSystemMessageContainer();
+                        removeTypingIndicator();
+                    }
+
+                    currentSystemMessageContent.innerHTML += data;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                };
+
+                ws.onclose = () => {
+                    console.log("WebSocket 连接已断开，会话ID:", sessionId);
+                    sendBtn.disabled = true;
+                    userInput.disabled = true;
+
+                    if (currentSystemMessageContent) {
+                        currentSystemMessageContent.innerHTML = marked.parse(currentSystemMessageContent.innerHTML);
+                        currentSystemMessageContent.querySelectorAll('pre code').forEach(block => {
+                            hljs.highlightElement(block);
+                        });
+                        currentSystemMessageContent = null;
+                    }
+                    removeTypingIndicator();
+                };
+
+                ws.onerror = (error) => {
+                    console.error("WebSocket 错误:", error);
+                    ws.close();
+                };
+            }
+
+            // 发送消息
+            async function sendMessage() {
+                const question = userInput.value.trim();
+                if (question === '' || ws.readyState !== WebSocket.OPEN) {
+                    console.log("无法发送消息：输入为空或 WebSocket 未连接");
+                    return;
+                }
+
+                if (!currentSessionId) {
+                    currentSessionId = crypto.randomUUID();
+                    localStorage.setItem('currentSessionId', currentSessionId);
+                    await fetchHistoryList(); // 更新历史列表，并激活新的会话
+                    await loadSession(currentSessionId);
+                }
+
+                displayUserMessage(question);
+                showTypingIndicator();
+
+                ws.send(JSON.stringify({ question }));
+
+                userInput.value = '';
+                adjustTextareaHeight(userInput);
+                currentSystemMessageContent = null;
+            }
+
+            // 新建会话
+            function startNewChat() {
+                currentSessionId = crypto.randomUUID();
+                localStorage.setItem('currentSessionId', currentSessionId);
+                loadSession(currentSessionId);
+                fetchHistoryList();
+            }
+
+            // --- Event Listeners ---
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    sendMessage();
+                }
+            });
+            userInput.addEventListener('input', () => adjustTextareaHeight(userInput));
+            newChatBtn.addEventListener('click', startNewChat);
+
+            // --- Initial Load ---
+            if (currentSessionId) {
+                loadSession(currentSessionId);
+            } else {
+                startNewChat();
+            }
+            fetchHistoryList();
+        });
+    </script>
+</body>
+</html>
