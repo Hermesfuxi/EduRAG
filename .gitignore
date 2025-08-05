@@ -6,10 +6,6 @@ __pycache__/
 .idea
 .vscode
 
-.env
-.env.dev
-.env.prod
-
 # C extensions
 *.so
 
@@ -143,6 +139,9 @@ celerybeat.pid
 
 # Environments
 .env
+.env.dev
+.env.prod
+
 .envrc
 .venv
 env/
@@ -212,4 +211,3 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
-!/.env.prod
